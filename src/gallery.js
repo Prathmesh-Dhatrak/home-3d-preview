@@ -165,27 +165,44 @@ controls.touches = {
 };
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
 controls.minDistance = 4.2;
-controls.maxDistance = 44;
+controls.maxDistance = 58;
 
+// Exact mathematical bounding-box framing for BOTH vertical & horizontal fit on EVERY viewport!
+// Guarantees 100% of the building (from road & compound wall up to roof/solar top) fits cleanly
+// with generous top & bottom margin whether Twin is ON or OFF, on wide laptops AND portrait phones!
 function getIdealFraming(withPlotA) {
   const { w, h } = getStageSize();
   const aspect = w / Math.max(1, h);
   const isPortrait = aspect < 0.85;
-  camera.fov = isPortrait ? 47 : 42;
+
+  camera.fov = isPortrait ? 46 : 40;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 
-  const portraitScale = isPortrait ? Math.min(1.66, Math.max(1.14, 0.88 / aspect)) : 1.0;
+  const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const tanHalfH = tanHalfV * aspect;
 
-  if (withPlotA) {
-    return {
-      target: new THREE.Vector3(0.0, isPortrait ? 3.25 : 3.55, -4.4),
-      pos: new THREE.Vector3(-3.6 * portraitScale, isPortrait ? 4.8 : 5.3, 18.0 * portraitScale),
-    };
-  }
+  // Target exact vertical center of the house (y=0 road/compound to y=9.5 roof/solar -> center ~4.1m)
+  const targetX = withPlotA ? 0.0 : -3.375;
+  const targetY = withPlotA ? 4.25 : 4.05;
+  const targetZ = -4.2;
+
+  // Bounding extents (with clean margin around compound wall, street curb, and roofline)
+  const fitH = withPlotA ? 12.2 : 11.8;
+  const fitW = withPlotA ? 16.2 : 9.8;
+
+  const distV = (fitH / 2) / tanHalfV;
+  const distH = (fitW / 2) / tanHalfH;
+  // Front facade sits ~4.2m closer to camera than targetZ, so add 4.4m front-depth offset
+  const dist = Math.max(distV, distH) + 4.4;
+
+  // Gentle 3/4 elevation angle that shows the full road, compound wall, facade, and roof cleanly
+  const azimX = withPlotA ? -dist * 0.14 : -dist * 0.16;
+  const camY = targetY + dist * (isPortrait ? 0.12 : 0.14);
+
   return {
-    target: new THREE.Vector3(-3.375, isPortrait ? 3.2 : 3.5, -4.4),
-    pos: new THREE.Vector3(-3.375 - 3.4 * (isPortrait ? 0.82 : 1.0), isPortrait ? 4.5 : 5.0, 13.0 * portraitScale),
+    target: new THREE.Vector3(targetX, targetY, targetZ),
+    pos: new THREE.Vector3(targetX + azimX, camY, targetZ + dist),
   };
 }
 

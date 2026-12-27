@@ -171,27 +171,37 @@ controls.touches = {
 };
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
 controls.minDistance = 4.2;
-controls.maxDistance = 44;
+controls.maxDistance = 58;
 
+// Exact mathematical bounding-box framing for BOTH vertical & horizontal fit on EVERY viewport!
 function getIdealFraming(withPlotA) {
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const isPortrait = aspect < 0.85;
-  camera.fov = isPortrait ? 47 : 42;
+
+  camera.fov = isPortrait ? 46 : 40;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 
-  // Pull back cleanly on narrow portrait Android screens so the entire facade fits edge-to-edge without wasted grass!
-  const portraitScale = isPortrait ? Math.min(1.76, Math.max(1.18, 0.90 / aspect)) : 1.0;
+  const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const tanHalfH = tanHalfV * aspect;
 
-  if (withPlotA) {
-    return {
-      target: new THREE.Vector3(0.0, isPortrait ? 3.05 : 3.55, -4.4),
-      pos: new THREE.Vector3(-3.8 * portraitScale, isPortrait ? 4.8 : 5.3, 18.2 * portraitScale),
-    };
-  }
+  const targetX = withPlotA ? 0.0 : -3.375;
+  const targetY = withPlotA ? 4.25 : 4.05;
+  const targetZ = -4.2;
+
+  const fitH = withPlotA ? 12.2 : 11.8;
+  const fitW = withPlotA ? 16.2 : 9.8;
+
+  const distV = (fitH / 2) / tanHalfV;
+  const distH = (fitW / 2) / tanHalfH;
+  const dist = Math.max(distV, distH) + 4.4;
+
+  const azimX = withPlotA ? -dist * 0.14 : -dist * 0.16;
+  const camY = targetY + dist * (isPortrait ? 0.12 : 0.14);
+
   return {
-    target: new THREE.Vector3(-3.375, isPortrait ? 3.0 : 3.5, -4.4),
-    pos: new THREE.Vector3(-3.375 - 3.6 * (isPortrait ? 0.85 : 1.0), isPortrait ? 4.5 : 5.0, 13.4 * portraitScale),
+    target: new THREE.Vector3(targetX, targetY, targetZ),
+    pos: new THREE.Vector3(targetX + azimX, camY, targetZ + dist),
   };
 }
 

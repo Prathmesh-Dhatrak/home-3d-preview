@@ -18,7 +18,7 @@ html, body {
 }
 
 /* =========================================================================
-   PHOTO-EDITOR SPLIT SHELL: Pure 3D Stage on Top + Dedicated Palette Tray Below
+   SLIM PHOTO-EDITOR SPLIT SHELL: Maximized 3D Window + Ultra-Compact Tray
    ========================================================================= */
 #app {
   display: flex;
@@ -29,7 +29,7 @@ html, body {
   overflow: hidden;
 }
 
-/* TOP: 100% Unobstructed 3D House Canvas Window (Zero floating buttons!) */
+/* TOP: 100% Unobstructed 3D House Canvas Window */
 #stage {
   position: relative;
   flex: 1 1 auto;
@@ -52,14 +52,14 @@ html, body {
 
 #touch-hint {
   position: absolute;
-  bottom: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: #f8fafc;
   background: rgba(15, 23, 42, 0.56);
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   white-space: nowrap;
   pointer-events: none;
@@ -70,14 +70,15 @@ html, body {
   opacity: 0;
 }
 
-/* BOTTOM: Dedicated Photo-Editor-Style Palette Tray (Completely Outside Canvas!) */
+/* BOTTOM: Ultra-Slim Dedicated Palette Tray (~94px mobile / ~102px desktop!) */
 #tray {
+  position: relative;
   flex: 0 0 auto;
   width: 100%;
   background: #101726;
   border-top: 1px solid rgba(148, 163, 184, 0.22);
-  padding: 9px 0 calc(10px + env(safe-area-inset-bottom));
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.24);
+  padding: 5px 0 calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.22);
   z-index: 10;
 }
 
@@ -85,29 +86,29 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 14px 8px;
+  gap: 8px;
+  padding: 0 12px 5px;
 }
 
 .tray-info {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 .tray-index {
   flex-shrink: 0;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.14);
   border: 1px solid rgba(56, 189, 248, 0.34);
   border-radius: 999px;
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   font-variant-numeric: tabular-nums;
 }
 .tray-title {
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #f8fafc;
   white-space: nowrap;
@@ -115,18 +116,18 @@ html, body {
   text-overflow: ellipsis;
 }
 
-/* Tiny subtle Twin toggle inside tray header */
+/* Compact subtle Twin switch inside tray header */
 .twin-chip {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px 4px 8px;
+  gap: 5px;
+  padding: 2.5px 7px 2.5px 7px;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.28);
   background: rgba(30, 41, 59, 0.85);
   color: #cbd5e1;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -134,16 +135,16 @@ html, body {
 }
 .twin-chip .switch-track {
   position: relative;
-  width: 22px;
-  height: 12px;
+  width: 20px;
+  height: 11px;
   border-radius: 999px;
   background: #475569;
   transition: background 0.16s ease;
 }
 .twin-chip .switch-knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 1.5px;
+  left: 1.5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -158,17 +159,34 @@ html, body {
   background: #0ea5e9;
 }
 .twin-chip.on .switch-knob {
-  transform: translateX(10px);
+  transform: translateX(9px);
 }
 
-/* Horizontal Thumb-Scrollable Swatch Strip (All 24 Palettes, Zero Clutter!) */
+/* Strip wrapper with subtle right-edge fade cue so users immediately see more scrollable options */
+.strip-wrap {
+  position: relative;
+  width: 100%;
+}
+.strip-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  background: linear-gradient(90deg, rgba(16, 23, 38, 0) 0%, rgba(16, 23, 38, 0.88) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Horizontal Thumb-Scrollable Swatch Strip — 4.6 cards visible on 390px mobile so 5th peeks clearly! */
 #palette-strip {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 14px 4px;
+  padding: 1px 22px 2px 12px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -178,13 +196,13 @@ html, body {
 }
 
 .swatch-card {
-  flex: 0 0 96px;
+  flex: 0 0 74px;
   display: flex;
   flex-direction: column;
   background: rgba(30, 41, 59, 0.72);
-  border: 2px solid rgba(148, 163, 184, 0.16);
-  border-radius: 12px;
-  padding: 4px;
+  border: 1.5px solid rgba(148, 163, 184, 0.18);
+  border-radius: 9px;
+  padding: 3px;
   cursor: pointer;
   scroll-snap-align: center;
   text-align: center;
@@ -192,27 +210,27 @@ html, body {
   transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
 }
 .swatch-card:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 .swatch-card.active {
   border-color: #38bdf8;
-  background: rgba(14, 165, 233, 0.18);
+  background: rgba(14, 165, 233, 0.22);
   color: #ffffff;
 }
 
-/* Mini architectural swatch preview tile (Left Bay | Right Bay + Balcony Bar + Trim Dot) */
+/* Compact architectural swatch tile */
 .swatch-preview {
   position: relative;
   width: 100%;
-  height: 52px;
-  border-radius: 8px;
+  height: 34px;
+  border-radius: 6px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .swatch-top {
-  flex: 1.5;
+  flex: 1.45;
   display: flex;
   width: 100%;
 }
@@ -220,7 +238,7 @@ html, body {
   flex: 1;
 }
 .swatch-band {
-  height: 13px;
+  height: 9px;
   width: 100%;
   display: flex;
 }
@@ -232,52 +250,51 @@ html, body {
 }
 .swatch-num {
   position: absolute;
-  top: 3px;
-  left: 4px;
-  font-size: 9px;
+  top: 2px;
+  left: 3px;
+  font-size: 8.5px;
   font-weight: 700;
   color: #f8fafc;
-  background: rgba(15, 23, 42, 0.68);
-  padding: 1px 4.5px;
-  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.72);
+  padding: 0.5px 4px;
+  border-radius: 4px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
 .swatch-label {
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 600;
-  line-height: 1.18;
-  margin-top: 5px;
-  padding: 0 2px 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.2;
+  margin-top: 3px;
+  padding: 0 2px 1px;
+  white-space: nowrap;
   overflow: hidden;
-  min-height: 25px;
+  text-overflow: ellipsis;
 }
 
-/* Desktop polish: slightly wider cards & subtle thin scrollbar for mouse users */
+/* Desktop polish: still ultra-slim (~100px total!), clean horizontal strip */
 @media (min-width: 820px) {
   .tray-head {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px 8px;
+    padding: 0 18px 5px;
+  }
+  .tray-title {
+    font-size: 12px;
   }
   #palette-strip {
-    padding: 2px 20px 6px;
-    gap: 10px;
+    padding: 1px 28px 4px 18px;
+    gap: 7px;
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
   }
   .swatch-card {
-    flex: 0 0 112px;
+    flex: 0 0 86px;
   }
   .swatch-preview {
-    height: 56px;
+    height: 38px;
   }
   .swatch-label {
-    font-size: 11px;
+    font-size: 10px;
   }
 }
 
