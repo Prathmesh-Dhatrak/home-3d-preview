@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { VARIANTS, DEFAULT_VARIANT } from './variants.js';
-import { buildBaseEnvironment, buildPlotASite } from './buildEnvironment.js';
-import { buildPlotB } from './buildPlotB.js';
+import { VARIANTS, DEFAULT_VARIANT } from './variants.js?v=20261227d';
+import { buildBaseEnvironment, buildPlotASite } from './buildEnvironment.js?v=20261227d';
+import { buildPlotB } from './buildPlotB.js?v=20261227d';
 
 // =========================================================================
 // 1. RESOLVE PERMANENT VARIANT ID (window.VARIANT_ID -> #hash -> ?v= -> /path -> default)

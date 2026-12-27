@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { PALETTES } from './palettes.js';
-import { buildBaseEnvironment, buildPlotASite } from './buildEnvironment.js';
-import { buildPlotB } from './buildPlotB.js';
+import { PALETTES } from './palettes.js?v=20261227d';
+import { buildBaseEnvironment, buildPlotASite } from './buildEnvironment.js?v=20261227d';
+import { buildPlotB } from './buildPlotB.js?v=20261227d';
 
 // =========================================================================
 // 1. RESOLVE INITIAL PALETTE (optional ?p=<key> or #<key>, defaults to #0 Original)
