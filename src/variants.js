@@ -1,16 +1,20 @@
 // =========================================================================
-// PERMANENT IMMUTABLE VARIANT REGISTRY (Family View-Only 3D Preview)
-// Each variant ID (v1, v2, v3, ...) is permanent so previously shared links
-// always show the exact color palette they were created for.
-// Add new variants via: node publish-variant.mjs --id v2 --preset <key> --title "..."
+// PERMANENT VARIANT REGISTRY (Family View-Only 3D Preview)
+// Each variant uses a readable color slug + unique random code (e.g.,
+// "alabaster-greige-charcoal-k7m4") instead of v1/v2 numbering, so every
+// shared URL is self-describing, collision-proof, and permanent.
+//
+// Add a new variant:
+//   node publish-variant.mjs --preset milkCreamHazelnut
+// Update an existing variant in-place:
+//   node publish-variant.mjs --update alabaster-greige-charcoal-k7m4 --preset greigeAlabasterCharcoal
 // =========================================================================
-export const DEFAULT_VARIANT = 'v1';
+export const DEFAULT_VARIANT = 'alabaster-greige-charcoal-k7m4';
 
 export const VARIANTS = {
-  v1: {
-    id: 'v1',
-    title: 'Option 1 • Alabaster, Greige & Charcoal',
-    subtitle: 'Vertical Two-Bay Design',
+  'alabaster-greige-charcoal-k7m4': {
+    id: 'alabaster-greige-charcoal-k7m4',
+    title: 'Alabaster, Greige & Charcoal',
     defaultPlotA: true,
     paint: {
       ffLeft: '#f2f0eb',

@@ -55,5 +55,5 @@ http.createServer((req, res) => {
   res.writeHead(200, headers);
   res.end(body);
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`Family 3D Preview running at http://127.0.0.1:${PORT}/v1/`);
+  console.log(`Family 3D Preview running at http://127.0.0.1:${PORT}/alabaster-greige-charcoal-k7m4/`);
 });

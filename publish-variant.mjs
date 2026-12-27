@@ -1,13 +1,16 @@
 // Iterative Variant Publisher for family-preview/
-// Usage examples:
-//   node publish-variant.mjs --id v2 --preset milkCreamHazelnut --title "Option 2 • Milk Cream & Hazelnut"
-//   node publish-variant.mjs --id v3 --from-url "http://127.0.0.1:4173/?p=creamBeigeEspresso&a=1" --title "Option 3 • Cream & Espresso"
+// Automatically generates readable, collision-proof slug + random-ID routes
+// (e.g., "milk-cream-hazelnut-9x2p") — NO v1/v2 version numbering!
 //
-// Guarantees:
-//  - Never overwrites an existing variant ID unless --force is passed (old links stay permanent!)
-//  - Generates static /<id>/index.html (works cleanly on GitHub Pages, Cloudflare Pages, Vercel, Netlify!)
-//  - Updates src/variants.js cleanly so /#<id> and /?v=<id> also work.
+// Usage examples:
+//   Create a new unique variant from a studio preset:
+//     node publish-variant.mjs --preset milkCreamHazelnut
+//   Create a new unique variant from a copied studio URL (preset OR custom colors):
+//     node publish-variant.mjs --from-url "http://127.0.0.1:4173/?p=creamBeigeEspresso&a=1"
+//   Update an existing variant in-place (for small tweaks without creating a duplicate link):
+//     node publish-variant.mjs --update alabaster-greige-charcoal-k7m4 --preset greigeAlabasterCharcoal
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -40,20 +43,35 @@ function cleanHex(v, fb) {
   return /^[0-9a-fA-F]{6}$/.test(s) ? '#' + s.toLowerCase() : fb;
 }
 
-const args = parseArgs(process.argv.slice(2));
-const id = String(args.id || '').trim();
-if (!/^[a-z0-9][a-z0-9-_]{0,31}$/i.test(id)) {
-  console.error('Error: Provide a valid --id (e.g., --id v2)');
-  process.exit(1);
+function slugify(text) {
+  return String(text || 'home-variant')
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32) || 'home-variant';
 }
 
+// Generate an unambiguous 4-char lowercase alphanumeric suffix (avoids 0/o, 1/l/i confusion)
+function randomCode(len = 4) {
+  const alphabet = '23456789abcdefghjkmnpqrstuvwxyz';
+  const bytes = crypto.randomBytes(len);
+  let out = '';
+  for (let i = 0; i < len; i++) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
+function generateUniqueId(baseSlug, existingVariants) {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const candidate = `${baseSlug}-${randomCode(4)}`;
+    if (!existingVariants[candidate]) return candidate;
+  }
+  return `${baseSlug}-${randomCode(6)}`;
+}
+
+const args = parseArgs(process.argv.slice(2));
 const { PAINT_PRESETS } = await import(pathToFileURL(studioDimsPath).href);
 const { VARIANTS, DEFAULT_VARIANT } = await import(pathToFileURL(variantsPath).href);
-
-if (VARIANTS[id] && !args.force) {
-  console.error(`Error: Variant "${id}" already exists! Pick a new ID (e.g., v${Object.keys(VARIANTS).length + 1}) so previous links remain permanent, or pass --force.`);
-  process.exit(1);
-}
 
 let presetKey = args.preset;
 let defaultPlotA = args.plotA !== 'false';
@@ -64,9 +82,7 @@ if (args['from-url']) {
   const p = u.searchParams.get('p');
   if (p && PAINT_PRESETS[p]) presetKey = p;
   if (u.searchParams.has('a')) defaultPlotA = u.searchParams.get('a') === '1';
-  if (p === 'custom') {
-    customOverrides = u.searchParams;
-  }
+  if (p === 'custom') customOverrides = u.searchParams;
 }
 
 const basePreset = PAINT_PRESETS[presetKey] || PAINT_PRESETS.greigeAlabasterCharcoal;
@@ -106,7 +122,27 @@ if (customOverrides) {
   paint.metal = cleanHex(customOverrides.get('mt'), paint.metal);
 }
 
-const title = args.title || `${id.toUpperCase()} • ${basePreset.name}`;
+const title = args.title || basePreset.name;
+
+// Determine final route ID:
+//  - If --update <id> is given: update that existing variant cleanly in-place
+//  - Otherwise: auto-generate a guaranteed-unique "<color-slug>-<4char>" ID!
+let id;
+if (args.update) {
+  id = String(args.update).trim();
+  if (!VARIANTS[id]) {
+    console.error(`Error: Cannot --update "${id}" because it does not exist in src/variants.js.`);
+    process.exit(1);
+  }
+} else if (args.id) {
+  id = slugify(args.id);
+  if (VARIANTS[id]) {
+    id = generateUniqueId(id, VARIANTS);
+  }
+} else {
+  id = generateUniqueId(slugify(args.slug || title), VARIANTS);
+}
+
 const nextVariants = {
   ...VARIANTS,
   [id]: {
@@ -118,12 +154,17 @@ const nextVariants = {
 };
 
 const variantsSrc = `// =========================================================================
-// PERMANENT IMMUTABLE VARIANT REGISTRY (Family View-Only 3D Preview)
-// Each variant ID (v1, v2, v3, ...) is permanent so previously shared links
-// always show the exact color palette they were created for.
-// Add new variants via: node publish-variant.mjs --id v2 --preset <key> --title "..."
+// PERMANENT VARIANT REGISTRY (Family View-Only 3D Preview)
+// Each variant uses a readable color slug + unique random code (e.g.,
+// "alabaster-greige-charcoal-k7m4") instead of v1/v2 numbering, so every
+// shared URL is self-describing, collision-proof, and permanent.
+//
+// Add a new variant:
+//   node publish-variant.mjs --preset milkCreamHazelnut
+// Update an existing variant in-place:
+//   node publish-variant.mjs --update alabaster-greige-charcoal-k7m4 --preset greigeAlabasterCharcoal
 // =========================================================================
-export const DEFAULT_VARIANT = ${JSON.stringify(DEFAULT_VARIANT)};
+export const DEFAULT_VARIANT = ${JSON.stringify(DEFAULT_VARIANT || id)};
 
 export const VARIANTS = ${JSON.stringify(nextVariants, null, 2)};
 `;
@@ -138,8 +179,8 @@ const html = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#3b93e0" />
   <title>${escapeHtml(title)} • 3D Home Preview</title>
-  <meta property="og:title" content="${escapeHtml(title)} (3D Home Preview)" />
-  <meta property="og:description" content="Interactive 3D preview of our house exterior — swipe to rotate, pinch to zoom." />
+  <meta property="og:title" content="${escapeHtml(title)} • 3D Home Preview" />
+  <meta property="og:description" content="Interactive 3D view of our house exterior — swipe to rotate, pinch to zoom." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><path d='M6 16L16 7l10 9v10H6z' fill='%23fff'/></svg>" />
   <script>window.VARIANT_ID = ${JSON.stringify(id)};</script>
   <script type="importmap">
@@ -175,4 +216,4 @@ const html = `<!DOCTYPE html>
 `;
 fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
 
-console.log(`Published permanent variant "${id}" -> /${id}/ (${title})`);
+console.log(`${args.update ? 'Updated' : 'Published'} variant "${id}" -> /${id}/ (${title})`);

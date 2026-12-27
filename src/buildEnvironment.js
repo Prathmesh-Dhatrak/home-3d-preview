@@ -3,8 +3,8 @@ import { DIMS } from './dimensions.js';
 import { getRoadMaps, getYardMaps } from './textures.js';
 import { optimizeGroup } from './mergeUtils.js';
 
-// Subtle sunlit residential grass texture (fast 256x256 procedural ImageData, ~2ms, tiny VRAM)
-function createLawnTexture() {
+// Natural sunlit residential lawn texture (muted realistic daylight green, never neon/cartoonish!)
+function createNaturalLawnTexture() {
   const w = 256, h = 256;
   const c = document.createElement('canvas');
   c.width = w;
@@ -17,120 +17,124 @@ function createLawnTexture() {
     return seed / 4294967296;
   };
   for (let i = 0; i < w * h; i++) {
-    const n = (rand() - 0.5) * 20;
+    const n = (rand() - 0.5) * 18;
+    const warm = (rand() - 0.5) * 6;
     const idx = i * 4;
-    img.data[idx] = Math.min(255, Math.max(0, 128 + n * 0.85));
-    img.data[idx + 1] = Math.min(255, Math.max(0, 168 + n));
-    img.data[idx + 2] = Math.min(255, Math.max(0, 98 + n * 0.7));
+    img.data[idx] = Math.min(255, Math.max(0, 146 + n * 0.8 + warm));
+    img.data[idx + 1] = Math.min(255, Math.max(0, 166 + n * 0.9));
+    img.data[idx + 2] = Math.min(255, Math.max(0, 118 + n * 0.65));
     img.data[idx + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(16, 16);
+  tex.repeat.set(22, 22);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 2;
+  tex.anisotropy = 4;
   return tex;
 }
 
-// Lightweight, cheerful stylized ornamental tree (low-poly, merged per material = 0 FPS hit on mobile!)
-function addTree(group, x, z, scale, trunkMat, leafDarkMat, leafLightMat) {
-  const trunkH = 1.85 * scale;
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.11 * scale, 0.17 * scale, trunkH, 7),
-    trunkMat
-  );
-  trunk.position.set(x, trunkH / 2, z);
-  trunk.castShadow = true;
-  group.add(trunk);
-
-  const crowns = [
-    [0, trunkH + 0.72 * scale, 0, 0.98 * scale, leafDarkMat],
-    [-0.55 * scale, trunkH + 0.48 * scale, 0.25 * scale, 0.70 * scale, leafLightMat],
-    [0.52 * scale, trunkH + 0.52 * scale, -0.22 * scale, 0.74 * scale, leafDarkMat],
-    [0.12 * scale, trunkH + 1.18 * scale, 0.15 * scale, 0.66 * scale, leafLightMat],
-  ];
-  for (const [dx, dy, dz, r, mat] of crowns) {
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat);
-    leaf.position.set(x + dx, dy, z + dz);
-    leaf.scale.set(1.08, 0.88, 1.05);
-    leaf.castShadow = true;
-    group.add(leaf);
+// Fine organic foliage texture for clean trimmed architectural hedge strips
+function createHedgeTexture() {
+  const w = 128, h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  let seed = 77321;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < w * h; i++) {
+    const n = (rand() - 0.5) * 44;
+    const idx = i * 4;
+    img.data[idx] = Math.min(255, Math.max(0, 62 + n * 0.6));
+    img.data[idx + 1] = Math.min(255, Math.max(0, 96 + n));
+    img.data[idx + 2] = Math.min(255, Math.max(0, 52 + n * 0.5));
+    img.data[idx + 3] = 255;
   }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
-// Bright flowering garden bush (bougainvillea / marigold pops — castShadow false for ultra-fast mobile rendering!)
-function addFloweringBush(group, x, z, scale, leafMat, flowerMat) {
-  const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 * scale, 1), leafMat);
-  bush.position.set(x, 0.32 * scale, z);
-  bush.scale.set(1.25, 0.82, 1.15);
-  group.add(bush);
+// Crisp architectural stone planter box with neat trimmed hedge strip (clean, realistic, zero cartoon blobs!)
+function addArchitecturalPlanter(group, x, z, lenX, lenZ, stoneMat, soilMat, hedgeMat) {
+  const baseH = 0.28;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(lenX, baseH, lenZ), stoneMat);
+  box.position.set(x, baseH / 2, z);
+  box.castShadow = true;
+  box.receiveShadow = true;
+  group.add(box);
 
-  const offsets = [
-    [-0.28, 0.50, 0.24],
-    [0.24, 0.54, 0.26],
-    [0.02, 0.62, 0.08],
-    [-0.18, 0.44, -0.26],
-    [0.32, 0.42, -0.08],
-  ];
-  for (const [ox, oy, oz] of offsets) {
-    const fl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135 * scale, 0), flowerMat);
-    fl.position.set(x + ox * scale, oy * scale, z + oz * scale);
-    group.add(fl);
-  }
+  const soil = new THREE.Mesh(new THREE.BoxGeometry(lenX - 0.12, 0.04, lenZ - 0.12), soilMat);
+  soil.position.set(x, baseH - 0.01, z);
+  group.add(soil);
+
+  const hedgeH = 0.34;
+  const hedge = new THREE.Mesh(new THREE.BoxGeometry(lenX - 0.16, hedgeH, lenZ - 0.16), hedgeMat);
+  hedge.position.set(x, baseH + hedgeH / 2 - 0.02, z);
+  hedge.castShadow = true;
+  hedge.receiveShadow = true;
+  group.add(hedge);
 }
 
 // =========================================================================
-// BRIGHT, NATURAL RESIDENTIAL SURROUNDINGS (Compact & 60 FPS on Android!)
-// Replaces the barren grey wasteland with a sunny, colorful neighborhood lawn,
-// compact paved street with neat concrete sidewalks, ornamental trees & flowers.
+// CLEAN, BRIGHT ARCHITECTURAL SURROUNDINGS (Realistic, Zero Cartoon Trees!)
+// Sunlit natural lawn + realistic concrete-asphalt residential street + neat
+// stone sidewalks, gate driveway apron, and understated trimmed hedge planters.
 // =========================================================================
 export function buildBaseEnvironment() {
   const siteGroup = new THREE.Group();
-  siteGroup.name = 'Bright_Neighborhood_Base';
+  siteGroup.name = 'Clean_Architectural_Base';
 
-  // 1. Soft sunlit green lawn ground (blends gently into bright sky horizon fog)
-  const lawnTex = createLawnTexture();
+  // 1. Natural sunlit grass/earth lawn blending gently into bright horizon sky fog
+  const lawnTex = createNaturalLawnTexture();
   const groundMat = new THREE.MeshLambertMaterial({ map: lawnTex });
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(68, 36), groundMat);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(76, 36), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, -0.04, -3);
   ground.receiveShadow = true;
   siteGroup.add(ground);
 
-  // 2. Clean residential street dissolving naturally into bright horizon fog
-  const roadLen = 96;
+  // 2. Realistic sun-baked residential street (lighter natural concrete-asphalt, crisp sidewalks)
+  const roadLen = 104;
   const roadMaps = getRoadMaps();
-  const roadMat = new THREE.MeshLambertMaterial({ map: roadMaps.map, color: '#9ca3ad' });
+  const roadMat = new THREE.MeshLambertMaterial({ map: roadMaps.map, color: '#c4c7cc' });
   const road = new THREE.Mesh(new THREE.BoxGeometry(roadLen, 0.04, DIMS.roadWidth), roadMat);
   road.position.set(0, -0.015, DIMS.roadWidth / 2 + 0.02);
   road.receiveShadow = true;
   siteGroup.add(road);
 
-  // Crisp light-stone concrete curbs on BOTH sides of the street
+  // Clean light-stone pedestrian footpath/curb on house side & far verge
   const curbMat = new THREE.MeshLambertMaterial({ color: '#ddd8ce' });
-  const frontCurb = new THREE.Mesh(new THREE.BoxGeometry(roadLen, 0.055, 0.32), curbMat);
-  frontCurb.position.set(0, 0.025, 0.16);
-  frontCurb.receiveShadow = true;
-  siteGroup.add(frontCurb);
+  const frontSidewalk = new THREE.Mesh(new THREE.BoxGeometry(roadLen, 0.055, 0.55), curbMat);
+  frontSidewalk.position.set(0, 0.025, 0.275);
+  frontSidewalk.receiveShadow = true;
+  siteGroup.add(frontSidewalk);
 
-  const farCurb = new THREE.Mesh(new THREE.BoxGeometry(roadLen, 0.055, 0.32), curbMat);
-  farCurb.position.set(0, 0.025, DIMS.roadWidth + 0.16);
+  const farCurb = new THREE.Mesh(new THREE.BoxGeometry(roadLen, 0.05, 0.28), curbMat);
+  farCurb.position.set(0, 0.022, DIMS.roadWidth + 0.14);
   farCurb.receiveShadow = true;
   siteGroup.add(farCurb);
 
-  // Subtle white dashed street centerline for clean residential road polish
-  const dashMat = new THREE.MeshLambertMaterial({ color: '#eef2f6' });
-  for (let x = -34; x <= 34; x += 3.8) {
-    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.01, 0.11), dashMat);
-    dash.position.set(x, 0.008, DIMS.roadWidth / 2 + 0.02);
-    siteGroup.add(dash);
-  }
+  // Subtle paved driveway ramp apron in front of Plot B's main gate (realistic entry transition!)
+  const apronMat = new THREE.MeshLambertMaterial({ color: '#cfc9be' });
+  const apronB = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.04, 0.72), apronMat);
+  apronB.position.set(-5.65, 0.018, 0.36);
+  apronB.receiveShadow = true;
+  siteGroup.add(apronB);
 
   // 3. Plot B warm paved courtyard & exact perimeter boundary walls
   const yardMaps = getYardMaps();
-  const yardMatB = new THREE.MeshLambertMaterial({ map: yardMaps.map, color: '#dfd8cc' });
+  const yardMatB = new THREE.MeshLambertMaterial({ map: yardMaps.map, color: '#e2dcd0' });
   const yardW = DIMS.plotWidth - 0.30;
   const yardD = DIMS.plotDepth - 0.44;
   const yardB = new THREE.Mesh(new THREE.BoxGeometry(yardW, DIMS.yardY, yardD), yardMatB);
@@ -171,27 +175,14 @@ export function buildBaseEnvironment() {
   frontDivider.receiveShadow = true;
   siteGroup.add(frontDivider);
 
-  // 4. Cheerful, natural landscaping (trees + bougainvillea/marigold shrubs — ultra low-poly, batched!)
-  const trunkMat = new THREE.MeshLambertMaterial({ color: '#6b4c35' });
-  const leafDarkMat = new THREE.MeshLambertMaterial({ color: '#3b7d3b' });
-  const leafLightMat = new THREE.MeshLambertMaterial({ color: '#5fa04b' });
-  const flowerPinkMat = new THREE.MeshLambertMaterial({ color: '#e85d8a' });
-  const flowerGoldMat = new THREE.MeshLambertMaterial({ color: '#f5a623' });
+  // 4. Understated, realistic low architectural garden planters (zero big fake cartoon trees!)
+  const stonePlanterMat = new THREE.MeshLambertMaterial({ color: '#d8d2c7' });
+  const soilMat = new THREE.MeshLambertMaterial({ color: '#5b4838' });
+  const hedgeMat = new THREE.MeshLambertMaterial({ map: createHedgeTexture() });
 
-  // Framing trees (never block front elevation or windows!)
-  addTree(siteGroup, -10.4, -3.6, 1.15, trunkMat, leafDarkMat, leafLightMat);
-  addTree(siteGroup, -9.2, -10.8, 0.98, trunkMat, leafDarkMat, leafLightMat);
-  addTree(siteGroup, 10.6, -4.4, 1.12, trunkMat, leafDarkMat, leafLightMat);
-  addTree(siteGroup, 9.6, -11.2, 0.95, trunkMat, leafDarkMat, leafLightMat);
-  addTree(siteGroup, -1.8, -14.8, 1.22, trunkMat, leafDarkMat, leafLightMat);
-
-  // Colorful garden shrubs along the side lawn edges & roadside verge
-  addFloweringBush(siteGroup, -7.8, -0.9, 1.0, leafDarkMat, flowerPinkMat);
-  addFloweringBush(siteGroup, -8.9, -1.5, 0.85, leafLightMat, flowerGoldMat);
-  addFloweringBush(siteGroup, 8.2, -1.0, 0.95, leafDarkMat, flowerGoldMat);
-  addFloweringBush(siteGroup, 9.5, -1.8, 0.90, leafLightMat, flowerPinkMat);
-  addFloweringBush(siteGroup, -11.5, 7.2, 1.05, leafDarkMat, flowerPinkMat);
-  addFloweringBush(siteGroup, 11.2, 7.3, 1.0, leafLightMat, flowerGoldMat);
+  // Clean low trimmed hedge planters gently flanking the left edge beside Plot B
+  addArchitecturalPlanter(siteGroup, -7.85, -0.35, 1.80, 0.55, stonePlanterMat, soilMat, hedgeMat);
+  addArchitecturalPlanter(siteGroup, -7.25, -4.80, 0.55, 4.40, stonePlanterMat, soilMat, hedgeMat);
 
   optimizeGroup(siteGroup);
   return siteGroup;
@@ -202,14 +193,27 @@ export function buildPlotASite() {
   const g = new THREE.Group();
   g.name = 'PlotA_Site_Yard';
 
+  // Clean matching stone planter tucked beside Plot A's right edge (hides automatically when Neighbor House is Hidden!)
+  const stonePlanterMat = new THREE.MeshLambertMaterial({ color: '#d8d2c7' });
+  const soilMat = new THREE.MeshLambertMaterial({ color: '#5b4838' });
+  const hedgeMat = new THREE.MeshLambertMaterial({ map: createHedgeTexture() });
+  addArchitecturalPlanter(g, 7.85, -0.35, 1.80, 0.55, stonePlanterMat, soilMat, hedgeMat);
+
   const yardMaps = getYardMaps();
-  const yardMatA = new THREE.MeshLambertMaterial({ map: yardMaps.map, color: '#e0d9dd' });
+  const yardMatA = new THREE.MeshLambertMaterial({ map: yardMaps.map, color: '#e2dbe0' });
   const yardW = DIMS.plotWidth - 0.30;
   const yardD = DIMS.plotDepth - 0.44;
   const yardA = new THREE.Mesh(new THREE.BoxGeometry(yardW, DIMS.yardY, yardD), yardMatA);
   yardA.position.set(DIMS.plotWidth / 2 - 0.04, DIMS.yardY / 2, -DIMS.plotDepth / 2 - 0.02);
   yardA.receiveShadow = true;
   g.add(yardA);
+
+  // Matching subtle gate apron for Plot A
+  const apronMat = new THREE.MeshLambertMaterial({ color: '#cfc9be' });
+  const apronA = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.04, 0.72), apronMat);
+  apronA.position.set(2.35, 0.018, 0.36);
+  apronA.receiveShadow = true;
+  g.add(apronA);
 
   const boundaryMat = new THREE.MeshLambertMaterial({ color: '#dcd5c9' });
   const rearWallA = new THREE.Mesh(new THREE.BoxGeometry(DIMS.plotWidth, 1.5, 0.18), boundaryMat);
