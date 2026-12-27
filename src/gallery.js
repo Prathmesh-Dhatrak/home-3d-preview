@@ -7,7 +7,7 @@ import { buildBaseEnvironment, buildPlotASite } from './buildEnvironment.js';
 import { buildPlotB } from './buildPlotB.js';
 
 // =========================================================================
-// 1. RESOLVE INITIAL PALETTE (optional ?p=<key> or #<key>, defaults to #1)
+// 1. RESOLVE INITIAL PALETTE (optional ?p=<key> or #<key>, defaults to #0 Original)
 // =========================================================================
 function getInitialPaletteIndex() {
   const sp = new URLSearchParams(window.location.search);
@@ -17,7 +17,7 @@ function getInitialPaletteIndex() {
     const idx = PALETTES.findIndex((p) => p.key === target);
     if (idx >= 0) return idx;
   }
-  return 0;
+  return 0; // Start on #0 (Original Current House) so #1 (Recommended) sits right beside it!
 }
 
 let activeIdx = getInitialPaletteIndex();
@@ -279,10 +279,10 @@ function buildPaletteStrip() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'swatch-card' + (idx === activeIdx ? ' active' : '');
-    btn.setAttribute('aria-label', `${idx + 1}. ${item.name}`);
+    btn.setAttribute('aria-label', `${item.num}. ${item.name}`);
     btn.innerHTML = `
       <div class="swatch-preview">
-        <span class="swatch-num">${idx + 1}</span>
+        <span class="swatch-num">${item.num}</span>
         <div class="swatch-top">
           <span style="background:${p.ffLeft}"></span>
           <span style="background:${topRightCol}"></span>
@@ -318,7 +318,8 @@ function selectPalette(idx, centerCard = true) {
   plotB.applyPaint(item.paint);
   requestRender();
 
-  trayIndexEl.textContent = `${idx + 1} / ${PALETTES.length}`;
+  const totalOptions = PALETTES.length - 1; // 0 = Original, 1..24 = 24 new options
+  trayIndexEl.textContent = item.num === 0 ? '0 • Original' : `${item.num} / ${totalOptions}`;
   trayTitleEl.textContent = item.name;
   document.title = `${item.name} • 3D Home Colors`;
 
