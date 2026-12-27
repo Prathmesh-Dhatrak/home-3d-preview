@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#3b93e0" />
-  <title>3D Home Preview</title>
-  <meta property="og:title" content="3D Home Color Preview" />
-  <meta property="og:description" content="Interactive 3D view of our house exterior design — swipe to rotate, pinch to zoom." />
+  <meta name="theme-color" content="#101726" />
+  <title>3D Home Exterior Color Preview</title>
+  <meta property="og:title" content="3D Home Exterior Color Options" />
+  <meta property="og:description" content="Swipe to rotate the 3D house and tap any color card below to preview all 24 exterior paint options." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><path d='M6 16L16 7l10 9v10H6z' fill='%23fff'/></svg>" />
   <script type="importmap">
     {
@@ -16,25 +16,34 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="stylesheet" href="./src/gallery.css" />
 </head>
 <body>
-  <div id="canvas-container"></div>
+  <div id="app">
+    <!-- Pure Unobstructed 3D House Canvas Window -->
+    <main id="stage">
+      <div id="canvas-container"></div>
+      <div id="touch-hint">Swipe to rotate • Pinch to zoom</div>
+    </main>
 
-  <div id="top-badge">
-    <span id="variant-title">3D Home Preview</span>
+    <!-- Dedicated Photo-Editor-Style Palette Tray (Completely Outside Canvas) -->
+    <section id="tray" aria-label="Exterior Color Options">
+      <div class="tray-head">
+        <div class="tray-info">
+          <span class="tray-index" id="tray-index">1 / 24</span>
+          <span class="tray-title" id="tray-title">Alabaster, Greige &amp; Charcoal</span>
+        </div>
+        <button id="btn-twin" class="twin-chip on" type="button" aria-pressed="true" title="Show or hide neighbor house">
+          <span>Twin</span>
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <div id="palette-strip" role="listbox" aria-label="Color Palettes"></div>
+    </section>
   </div>
 
-  <div id="bottom-bar">
-    <button id="btn-plot-a" class="toggle-pill on" type="button" aria-pressed="true">
-      <span class="dot"></span>
-      <span>Neighbor House: <b id="plot-a-state">Shown</b></span>
-    </button>
-    <div id="touch-hint">Swipe to rotate • Pinch to zoom</div>
-  </div>
+  <div id="loader">Loading 3D Preview…</div>
 
-  <div id="loader">Loading 3D View…</div>
-
-  <script type="module" src="./src/viewer.js"></script>
+  <script type="module" src="./src/gallery.js"></script>
 </body>
 </html>

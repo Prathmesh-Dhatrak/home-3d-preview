@@ -1,0 +1,151 @@
+// Complete 24 curated exterior paint palettes for the mobile family explorer
+// Ordered cleanly: User's top favorite (#1), Warm Cafe/Espresso references (#2-7),
+// Modern Luxury Neutrals (#8-11), Earthy Contemporary (#12-15), Fresh Coastal/Botanical (#16-19),
+// and Classic / Original Current House (#20-24) for easy comparison.
+
+export const PALETTES = [
+  {
+    key: 'greigeAlabasterCharcoal',
+    name: 'Alabaster, Greige & Charcoal',
+    shortName: 'Alabaster & Greige',
+    paint: { ffLeft: '#f2f0eb', ffRight: '#cfc9be', gfLeft: '#f2f0eb', gfRight: '#cfc9be', porch: '#f2f0eb', balcony: '#4a4e54', parapet: '#4a4e54', trim: '#ffffff', plinth: '#5a5e64', compound: '#dcd7ce', metal: '#1f2226', accent: '#c9a648', weathered: false },
+  },
+  {
+    key: 'milkCreamHazelnut',
+    name: 'Milk Cream, Hazelnut & Cocoa',
+    shortName: 'Milk Cream & Hazelnut',
+    paint: { ffLeft: '#f6eee3', ffRight: '#d6b89a', gfLeft: '#f6eee3', gfRight: '#d6b89a', porch: '#f6eee3', balcony: '#b2835a', parapet: '#b2835a', trim: '#f6eee3', plinth: '#654032', compound: '#d6b89a', metal: '#3d2923', accent: '#d4ab62', weathered: false },
+  },
+  {
+    key: 'creamBeigeEspresso',
+    name: 'Cream, Beige & Espresso',
+    shortName: 'Cream & Espresso',
+    paint: { ffLeft: '#f5e6ca', ffRight: '#f5e6ca', gfLeft: '#dcc7aa', gfRight: '#dcc7aa', porch: '#f5e6ca', balcony: '#6f4e37', parapet: '#6f4e37', trim: '#fffdf7', plinth: '#4b3832', compound: '#dcc7aa', metal: '#4b3832', accent: '#d8b46a', weathered: false },
+  },
+  {
+    key: 'creamWarmLatte',
+    name: 'Cream & Warm Latte',
+    shortName: 'Cream & Latte',
+    paint: { ffLeft: '#f7efe2', ffRight: '#f7efe2', gfLeft: '#f7efe2', gfRight: '#f7efe2', porch: '#f7efe2', balcony: '#d7b99b', parapet: '#e7d5be', trim: '#ffffff', plinth: '#8f7258', compound: '#e5d4be', metal: '#3b2e27', accent: '#d5b268', weathered: false },
+  },
+  {
+    key: 'oatMilkSageSand',
+    name: 'Oat Milk, Sandstone & Sage',
+    shortName: 'Oat Milk & Sage',
+    paint: { ffLeft: '#f3eee7', ffRight: '#d7c2ac', gfLeft: '#f3eee7', gfRight: '#d7c2ac', porch: '#f3eee7', balcony: '#9fb09a', parapet: '#9fb09a', trim: '#ffffff', plinth: '#8c8073', compound: '#dfd0bf', metal: '#2f332e', accent: '#cbb06c', weathered: false },
+  },
+  {
+    key: 'creamCaramelMocha',
+    name: 'Cream, Caramel & Mocha',
+    shortName: 'Cream & Caramel',
+    paint: { ffLeft: '#f3e9dc', ffRight: '#f3e9dc', gfLeft: '#f3e9dc', gfRight: '#f3e9dc', porch: '#f3e9dc', balcony: '#c08552', parapet: '#c08552', trim: '#fffdf9', plinth: '#5e4332', compound: '#e8d9c5', metal: '#33241d', accent: '#d8b464', weathered: false },
+  },
+  {
+    key: 'alabasterCocoaFrame',
+    name: 'Alabaster & Cocoa Frame',
+    shortName: 'Alabaster & Cocoa',
+    paint: { ffLeft: '#f4efe6', ffRight: '#f4efe6', gfLeft: '#f4efe6', gfRight: '#f4efe6', porch: '#f4efe6', balcony: '#6e5343', parapet: '#6e5343', trim: '#6e5343', plinth: '#4a382e', compound: '#ebe3d5', metal: '#33261f', accent: '#d0a85c', weathered: false },
+  },
+  {
+    key: 'ivoryLimestoneLuxury',
+    name: 'Ivory & Limestone Villa',
+    shortName: 'Ivory & Limestone',
+    paint: { ffLeft: '#f3eee4', ffRight: '#f3eee4', gfLeft: '#f3eee4', gfRight: '#f3eee4', porch: '#f3eee4', balcony: '#dcd3c2', parapet: '#e9e2d4', trim: '#ffffff', plinth: '#9d9283', compound: '#eae3d6', metal: '#2d2824', accent: '#cfa753', weathered: false },
+  },
+  {
+    key: 'whiteCharcoalFrame',
+    name: 'Pure White & Charcoal Frame',
+    shortName: 'White & Charcoal',
+    paint: { ffLeft: '#f5f4f0', ffRight: '#f5f4f0', gfLeft: '#f5f4f0', gfRight: '#f5f4f0', porch: '#f5f4f0', balcony: '#3e4247', parapet: '#3e4247', trim: '#3e4247', plinth: '#4f5359', compound: '#eceae4', metal: '#1c1e21', accent: '#d4af52', weathered: false },
+  },
+  {
+    key: 'champagneTaupeSplit',
+    name: 'Champagne & Silk Taupe',
+    shortName: 'Champagne & Taupe',
+    paint: { ffLeft: '#f1ead9', ffRight: '#f1ead9', gfLeft: '#cfc3b0', gfRight: '#cfc3b0', porch: '#efe6d5', balcony: '#8e806f', parapet: '#8e806f', trim: '#ffffff', plinth: '#5b5046', compound: '#cfc3b0', metal: '#2e2823', accent: '#d2aa4e', weathered: false },
+  },
+  {
+    key: 'linenWalnutCrown',
+    name: 'Soft Linen & Warm Walnut',
+    shortName: 'Linen & Walnut',
+    paint: { ffLeft: '#efe9dd', ffRight: '#efe9dd', gfLeft: '#efe9dd', gfRight: '#efe9dd', porch: '#efe9dd', balcony: '#7c5c47', parapet: '#7c5c47', trim: '#faf7f0', plinth: '#634938', compound: '#e3d9c8', metal: '#2b2420', accent: '#d0a852', weathered: false },
+  },
+  {
+    key: 'sandstoneTerracottaBay',
+    name: 'Sandstone & Muted Terracotta',
+    shortName: 'Sandstone & Clay',
+    paint: { ffLeft: '#efe4d2', ffRight: '#dec9ac', gfLeft: '#efe4d2', gfRight: '#dec9ac', porch: '#efe4d2', balcony: '#b86b4b', parapet: '#b86b4b', trim: '#faf6ee', plinth: '#7a5442', compound: '#e6d8c3', metal: '#2d2522', accent: '#d6ae52', weathered: false },
+  },
+  {
+    key: 'almondDesertSienna',
+    name: 'Almond, Desert Sand & Sienna',
+    shortName: 'Almond & Sienna',
+    paint: { ffLeft: '#f3e9da', ffRight: '#f3e9da', gfLeft: '#d9c3a5', gfRight: '#d9c3a5', porch: '#efe3d1', balcony: '#a86044', parapet: '#d9c3a5', trim: '#fffdf8', plinth: '#6b4f3e', compound: '#d9c3a5', metal: '#2a2421', accent: '#d4ab58', weathered: false },
+  },
+  {
+    key: 'chamoisSoftClay',
+    name: 'Chamois & Soft Clay',
+    shortName: 'Chamois & Clay',
+    paint: { ffLeft: '#ede3da', ffRight: '#ede3da', gfLeft: '#ede3da', gfRight: '#ede3da', porch: '#ede3da', balcony: '#c69c8b', parapet: '#c69c8b', trim: '#ffffff', plinth: '#7d645a', compound: '#e2d5c9', metal: '#342824', accent: '#cfa85a', weathered: false },
+  },
+  {
+    key: 'goldenIvoryTeak',
+    name: 'Golden Ivory & Rich Teak',
+    shortName: 'Golden Ivory & Teak',
+    paint: { ffLeft: '#f3e8d0', ffRight: '#f3e8d0', gfLeft: '#f3e8d0', gfRight: '#f3e8d0', porch: '#e3d0b1', balcony: '#8b5e3c', parapet: '#8b5e3c', trim: '#ffffff', plinth: '#5a3e2b', compound: '#eae0c9', metal: '#2b211b', accent: '#d6b256', weathered: false },
+  },
+  {
+    key: 'ivorySageVertical',
+    name: 'Ivory & Eucalyptus Bay',
+    shortName: 'Ivory & Eucalyptus',
+    paint: { ffLeft: '#f4f1ea', ffRight: '#c9d4c5', gfLeft: '#f4f1ea', gfRight: '#c9d4c5', porch: '#f4f1ea', balcony: '#8fa08b', parapet: '#8fa08b', trim: '#ffffff', plinth: '#6c7568', compound: '#ece9e0', metal: '#28302a', accent: '#cfa84c', weathered: false },
+  },
+  {
+    key: 'coastalWhiteSlateBlue',
+    name: 'Coastal White & Slate Blue',
+    shortName: 'White & Slate Blue',
+    paint: { ffLeft: '#f4f6f8', ffRight: '#f4f6f8', gfLeft: '#f4f6f8', gfRight: '#f4f6f8', porch: '#f4f6f8', balcony: '#6b849b', parapet: '#6b849b', trim: '#ffffff', plinth: '#56687a', compound: '#e7ecf0', metal: '#1e2833', accent: '#d4b05a', weathered: false },
+  },
+  {
+    key: 'silverMistNavyFrame',
+    name: 'Silver Mist & Navy Frame',
+    shortName: 'Silver & Navy',
+    paint: { ffLeft: '#eef1f4', ffRight: '#eef1f4', gfLeft: '#eef1f4', gfRight: '#eef1f4', porch: '#eef1f4', balcony: '#364b63', parapet: '#364b63', trim: '#364b63', plinth: '#4c5d70', compound: '#e4e8ed', metal: '#1c2530', accent: '#d4b05a', weathered: false },
+  },
+  {
+    key: 'creamPuttyOlive',
+    name: 'Cream, Soft Putty & Olive',
+    shortName: 'Cream & Olive',
+    paint: { ffLeft: '#f3efe4', ffRight: '#f3efe4', gfLeft: '#d8d3c2', gfRight: '#d8d3c2', porch: '#f3efe4', balcony: '#82876e', parapet: '#82876e', trim: '#fcfbf7', plinth: '#5a5e4d', compound: '#d8d3c2', metal: '#2b2a23', accent: '#c9a148', weathered: false },
+  },
+  {
+    key: 'ivoryTeak',
+    name: 'Warm Ivory & Teak',
+    shortName: 'Warm Ivory',
+    paint: { ffLeft: '#efe8d8', ffRight: '#efe8d8', gfLeft: '#efe8d8', gfRight: '#efe8d8', porch: '#efe8d8', balcony: '#c8b498', parapet: '#efe8d8', trim: '#ffffff', plinth: '#9f8c74', compound: '#e5dcc8', metal: '#2f2723', accent: '#c9a04c', weathered: false },
+  },
+  {
+    key: 'sageWhite',
+    name: 'Fresh Sage & White',
+    shortName: 'Fresh Sage',
+    paint: { ffLeft: '#c2d0bf', ffRight: '#c2d0bf', gfLeft: '#c2d0bf', gfRight: '#c2d0bf', porch: '#c2d0bf', balcony: '#99ab96', parapet: '#c2d0bf', trim: '#f7f8f6', plinth: '#7f8f7c', compound: '#cad6c7', metal: '#2b332e', accent: '#d4af5a', weathered: false },
+  },
+  {
+    key: 'skyWhite',
+    name: 'Breezy Sky & White',
+    shortName: 'Breezy Sky',
+    paint: { ffLeft: '#bed2e3', ffRight: '#bed2e3', gfLeft: '#bed2e3', gfRight: '#bed2e3', porch: '#bed2e3', balcony: '#94afc6', parapet: '#bed2e3', trim: '#f8fafc', plinth: '#7b92a6', compound: '#c9dae8', metal: '#24303c', accent: '#d9b563', weathered: false },
+  },
+  {
+    key: 'peachIvory',
+    name: 'Soft Peach & Ivory',
+    shortName: 'Soft Peach',
+    paint: { ffLeft: '#ecd3c1', ffRight: '#ecd3c1', gfLeft: '#ecd3c1', gfRight: '#ecd3c1', porch: '#ecd3c1', balcony: '#d4b099', parapet: '#ecd3c1', trim: '#faf6f0', plinth: '#a3826d', compound: '#e6ccb8', metal: '#3a2c26', accent: '#c89b4b', weathered: false },
+  },
+  {
+    key: 'original',
+    name: 'Original Cream (Current House)',
+    shortName: 'Current House',
+    paint: { ffLeft: '#d8c59e', ffRight: '#d8c59e', gfLeft: '#d8c59e', gfRight: '#d8c59e', porch: '#d8c59e', balcony: '#b9b4a7', parapet: '#d8c59e', trim: '#edeae0', plinth: '#aba292', compound: '#d5c29c', metal: '#2c2623', accent: '#c9a648', weathered: true },
+  },
+];
