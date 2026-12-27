@@ -162,32 +162,36 @@ async function ensurePlotA() {
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.11;
-controls.enablePan = false; // Prevents parents from accidentally dragging house off-screen on phone!
+controls.enablePan = false; // Keeps house safely centered while allowing smooth 360° rotate + pinch zoom
 controls.rotateSpeed = 0.78;
-controls.zoomSpeed = 0.95;
+controls.zoomSpeed = 1.05;
+controls.touches = {
+  ONE: THREE.TOUCH.ROTATE,
+  TWO: THREE.TOUCH.DOLLY_PAN, // Pure 2-finger pinch zoom (enablePan=false prevents stray pan drift)
+};
 controls.maxPolarAngle = Math.PI / 2 - 0.025;
-controls.minDistance = 6.5;
-controls.maxDistance = 42;
+controls.minDistance = 4.2;
+controls.maxDistance = 44;
 
 function getIdealFraming(withPlotA) {
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const isPortrait = aspect < 0.85;
-  camera.fov = isPortrait ? 48 : 42;
+  camera.fov = isPortrait ? 47 : 42;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 
-  // Pull back cleanly on narrow portrait Android screens so the entire facade fits edge-to-edge!
-  const portraitScale = isPortrait ? Math.min(1.88, Math.max(1.22, 0.96 / aspect)) : 1.0;
+  // Pull back cleanly on narrow portrait Android screens so the entire facade fits edge-to-edge without wasted grass!
+  const portraitScale = isPortrait ? Math.min(1.76, Math.max(1.18, 0.90 / aspect)) : 1.0;
 
   if (withPlotA) {
     return {
-      target: new THREE.Vector3(0.0, 3.6, -4.4),
-      pos: new THREE.Vector3(-4.2 * portraitScale, 5.4 * (isPortrait ? 1.08 : 1), 18.8 * portraitScale),
+      target: new THREE.Vector3(0.0, isPortrait ? 3.05 : 3.55, -4.4),
+      pos: new THREE.Vector3(-3.8 * portraitScale, isPortrait ? 4.8 : 5.3, 18.2 * portraitScale),
     };
   }
   return {
-    target: new THREE.Vector3(-3.35, 3.55, -4.4),
-    pos: new THREE.Vector3(-7.6 * (isPortrait ? 0.95 : 1), 5.1 * (isPortrait ? 1.08 : 1), 13.8 * portraitScale),
+    target: new THREE.Vector3(-3.375, isPortrait ? 3.0 : 3.5, -4.4),
+    pos: new THREE.Vector3(-3.375 - 3.6 * (isPortrait ? 0.85 : 1.0), isPortrait ? 4.5 : 5.0, 13.4 * portraitScale),
   };
 }
 
@@ -245,18 +249,8 @@ controls.addEventListener('change', () => {
   if (!isUpdatingControls) requestRender();
 });
 
-// Double-tap / double-click gently re-centers view cleanly (handy safety net on mobile!)
-let lastTap = 0;
-renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'touch') {
-    const now = performance.now();
-    if (now - lastTap < 300) {
-      frameSmoothly(showPlotA, false);
-    }
-    lastTap = now;
-  }
-});
-renderer.domElement.addEventListener('dblclick', () => frameSmoothly(showPlotA, false));
+// Note: Intentionally NO double-tap reset handler — on Android touchscreens, two-finger pinch-to-zoom
+// fires two rapid pointerdown events that would falsely trigger a double-tap and snap back to center!
 
 // =========================================================================
 // 6. ONLY ONE CONTROL: SHOW / HIDE NEIGHBOR HOUSE (PLOT A)
